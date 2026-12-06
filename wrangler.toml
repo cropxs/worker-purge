@@ -1,3 +1,4 @@
+# 备注：自托管 AI 网关 Worker PURGE：接 DeepSeek 等上游，按密钥分配模型并注入破甲帧；管理台 /admin；仓库 cropxs/worker-purge，上游 aozorae/worker-purge，每天自动同步
 # 公共模板：首次部署创建自己的 Worker 和 D1；更新既有实例请保留原资源。
 # 部署按钮会把用户选择的名称与新建的资源 ID 写入用户自己的仓库。
 name = "worker-purge"
@@ -24,6 +25,7 @@ html_handling = "none"
 
 [vars]
 ALLOWED_ORIGIN = "*"
+WORKER_NOTE = "自托管 AI 网关 Worker PURGE：接 DeepSeek 等上游，按密钥分配模型并注入破甲帧；管理台 /admin；仓库 cropxs/worker-purge，上游 aozorae/worker-purge，每天自动同步"
 
 [secrets]
 required = ["ADMIN_PASSWORD", "SESSION_SECRET", "MASTER_ENCRYPTION_KEY"]
