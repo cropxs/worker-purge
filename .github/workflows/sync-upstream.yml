@@ -21,11 +21,11 @@ jobs:
           git config user.email 245668095+cropxs@users.noreply.github.com
           git remote add upstream https://github.com/aozorae/worker-purge.git || true
           git fetch upstream main
-          if git merge-base --is-ancestor upstream/main HEAD; then
+          if git branch --contains upstream/main 2>/dev/null | grep -q .; then
             echo "Already up to date"
             exit 0
           fi
-          git merge --no-edit upstream/main || { echo "Merge conflict, aborting"; git merge --abort; exit 1; }
+          git merge --allow-unrelated-histories -X ours --no-edit upstream/main || { echo "Merge failed"; git merge --abort || true; exit 1; }
           sed -i 's/^name = "worker-purge-template"/name = "worker-purge"/; s/^database_name = "worker-purge-template"/database_name = "worker-purge"/' wrangler.toml
           if ! git diff --quiet -- wrangler.toml; then
             git add wrangler.toml
