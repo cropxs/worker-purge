@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  workflows: write
 
 jobs:
   sync:
@@ -26,10 +25,10 @@ jobs:
             echo "Already up to date"
             exit 0
           fi
-          git merge --allow-unrelated-histories -X ours --no-edit upstream/main || { echo "Merge failed"; git merge --abort || true; exit 1; }
+          git merge --allow-unrelated-histories -X ours --no-commit --no-ff upstream/main || { echo "Merge failed"; git merge --abort || true; exit 1; }
+          git diff --cached --name-only -- .github/workflows/ | while IFS= read -r f; do [ -n "$f" ] || continue; git restore --staged "$f" || true; git checkout HEAD -- "$f" 2>/dev/null || rm -f "$f"; done
           sed -i 's/^name = "worker-purge-template"/name = "worker-purge"/; s/^database_name = "worker-purge-template"/database_name = "worker-purge"/' wrangler.toml
-          if ! git diff --quiet -- wrangler.toml; then
-            git add wrangler.toml
-            git commit -m "Keep Cloudflare names worker-purge"
-          fi
+          git add wrangler.toml
+          if git diff --cached --quiet; then echo "Nothing to sync after excluding workflows"; git merge --abort || true; exit 0; fi
+          git commit --no-edit
           git push origin main
